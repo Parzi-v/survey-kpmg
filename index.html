@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>KPMG-YEEP Survey</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <button id="langToggle" onclick="location.href='#'">Amharic / English</button>
+  <h2>KPMG-YEEP | Smart Housing Security Survey</h2>
+<button onclick="location.href='login.html'">Login</button>
+</header>
+
+<form id="surveyForm" class="card">
+
+  <h2>Respondent Profile</h2>
+  <label>Company / Organization</label>
+  <input type="text" name="company" placeholder="e.g. KPMG Ethiopia" required>
+
+  <label>Full Name</label>
+  <input type="text" name="name" placeholder="Optional or initials">
+
+  <label>Position / Role</label>
+  <input type="text" name="position" placeholder="e.g. Senior Analyst" required>
+
+  <label>Industry</label>
+  <select name="industry" required>
+    <option value="Consulting">Consulting</option>
+    <option value="Technology">Technology</option>
+    <option value="Finance">Finance</option>
+    <option value="Manufacturing">Manufacturing</option>
+    <option value="Education">Education</option>
+    <option value="Other">Other</option>
+  </select>
+
+  <hr>
+
+  <h2>General Product Feasibility</h2>
+  <label>How interested are you in this product?</label>
+  <label><input type="radio" name="interest" value="Very Interested" required> Very Interested</label>
+  <label><input type="radio" name="interest" value="Somewhat Interested"> Somewhat Interested</label>
+  <label><input type="radio" name="interest" value="Not Interested"> Not Interested</label>
+
+  <label>Which group do you belong to?</label>
+  <select name="user_type" required>
+    <option value="Student">Student</option>
+    <option value="Professional">Professional</option>
+    <option value="Business Owner">Business Owner</option>
+  </select>
+
+  <label>Feasibility rating (1–5)</label>
+  <input type="number" name="feasibility" min="1" max="5" required>
+
+  <hr>
+
+  <h2>Security System Profile</h2>
+  <label>Do you currently use any security system?</label>
+  <select name="security_system" required>
+    <option value="Yes">Yes</option>
+    <option value="No">No</option>
+  </select>
+
+  <label>If yes, what type?</label>
+  <select name="security_type">
+    <option value="CCTV cameras">CCTV cameras</option>
+    <option value="Security guard">Security guard</option>
+    <option value="Padlocks">Padlocks</option>
+    <option value="Smart lock / fingerprint lock">Smart lock / fingerprint lock</option>
+    <option value="Alarm system">Alarm system</option>
+    <option value="Other">Other</option>
+  </select>
+
+  <label>Satisfaction with current security system (1–5)</label>
+  <input type="number" name="security_satisfaction" min="1" max="5">
+
+  <label>Experienced theft, break-in, or damage in last 2 years?</label>
+  <select name="security_incidents">
+    <option value="Yes">Yes</option>
+    <option value="No">No</option>
+  </select>
+
+  <label>If yes, how many times?</label>
+  <input type="number" name="security_incident_count" min="0">
+
+  <hr>
+
+  <h2>Security Needs & Pain Points</h2>
+  <label>Biggest security concern</label>
+  <select name="security_concern">
+    <option value="Theft">Theft</option>
+    <option value="Night-time security">Night-time security</option>
+    <option value="Staff monitoring">Staff monitoring</option>
+    <option value="Guest/customer safety">Guest/customer safety</option>
+    <option value="Door access control">Door access control</option>
+    <option value="Other">Other</option>
+  </select>
+
+  <label>Desired features (select all that apply)</label>
+  <label><input type="checkbox" name="security_features" value="Camera with night vision"> Camera with night vision</label>
+  <label><input type="checkbox" name="security_features" value="Motion detection"> Motion detection</label>
+  <label><input type="checkbox" name="security_features" value="Fingerprint lock"> Fingerprint lock</label>
+  <label><input type="checkbox" name="security_features" value="Remote monitoring"> Remote monitoring (phone app)</label>
+  <label><input type="checkbox" name="security_features" value="Alarm alert"> Alarm alert</label>
+  <label><input type="checkbox" name="security_features" value="Recording & cloud storage"> Recording & cloud storage</label>
+  <label><input type="checkbox" name="security_features" value="Other"> Other</label>
+
+  <label>Importance of smart security</label>
+  <select name="security_importance">
+    <option value="Very important">Very important</option>
+    <option value="Important">Important</option>
+    <option value="Neutral">Neutral</option>
+    <option value="Not important">Not important</option>
+  </select>
+
+  <hr>
+
+  <h2>Pricing & Purchase Intent</h2>
+  <label>Willing to pay for one system</label>
+  <select name="payment_willingness">
+    <option value="Below 10,000 ETB">Below 10,000 ETB</option>
+    <option value="10,000–20,000 ETB">10,000–20,000 ETB</option>
+    <option value="20,000–30,000 ETB">20,000–30,000 ETB</option>
+    <option value="Above 30,000 ETB">Above 30,000 ETB</option>
+  </select>
+
+  <label>Payment preference</label>
+  <select name="payment_type">
+    <option value="One-time purchase">One-time purchase</option>
+    <option value="Subscription">Subscription</option>
+    <option value="Both">Both</option>
+  </select>
+
+  <label>Would you consider buying within 6 months?</label>
+  <select name="buy_within_6months">
+    <option value="Yes">Yes</option>
+    <option value="Maybe">Maybe</option>
+    <option value="No">No</option>
+  </select>
+
+  <hr>
+
+  <h2>Additional Feedback</h2>
+  <label>What would make you trust and buy SHSS?</label>
+  <textarea name="trust_factors" rows="2"></textarea>
+
+  <label>Additional comments</label>
+  <textarea name="additional_comments" rows="2"></textarea>
+
+  <button type="submit">Submit Response</button>
+</form>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+<script src="app.js"></script>
+</body>
+</html>

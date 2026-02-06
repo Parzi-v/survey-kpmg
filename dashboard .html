@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>KPMG-YEEP Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+</head>
+<body>
+
+<header>
+  <h2>KPMG-YEEP Dashboard</h2>
+  <button onclick="logout()">Logout</button>
+</header>
+
+<main class="dashboard">
+
+  <section class="charts">
+    <h3>General Product Feasibility</h3>
+    <canvas id="interestChart"></canvas>
+    <canvas id="userTypeChart"></canvas>
+    <canvas id="feasibilityRadar"></canvas>
+  </section>
+
+  <section class="charts">
+    <h3>Security System Insights</h3>
+    <canvas id="securitySystemChart"></canvas>
+    <canvas id="securityFeaturesChart"></canvas>
+    <canvas id="paymentWillingnessChart"></canvas>
+    <canvas id="securityImportanceChart"></canvas>
+  </section>
+
+  <section class="summary">
+    <h3>Feasibility Index</h3>
+    <p id="feasibilityScore">Loading...</p>
+  </section>
+
+</main>
+
+<script>
+// --- Supabase Setup ---
+const supabaseUrl = "https://pkclowakefishvamohbb.supabase.co";
+const supabaseKey = "sb_publishable_id-DyNSvOzMDw7duhLrD1g_gtaEk89Q";
+const supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
+// --- Auth Check ---
+supabase.auth.onAuthStateChange((event, session) => {
+  if (!session) {
+    alert("Please login first.");
+    location.href = "login.html";
+  }
+});
+
+// Logout function
+function logout() {
+  supabase.auth.signOut();
+  location.href = "login.html";
+}
+
+// --- Load Data & Generate Charts ---
+async function loadData() {
+  const { data, error } = await supabase.from("responses").select("*");
+  if (error || !data) return;
+
+  // --- Extract General Product Feasibility ---
+  const interestCounts = { "Very Interested":0, "Somewhat Interested":0, "Not Interested":0 };
+  const userTypeCounts = { "Student":0, "Professional":0, "Business Owner":0 };
+  const feasibilityRatings = [];
+
+  // --- Extract Security Data ---
+  const securitySystemCounts = {};
+  const securityFeaturesCounts = {};
+  const paymentCounts = {};
+  const securityImportanceCounts = {};
+
+  data.forEach(row => {
+    // --- General ---
+    interestCounts[row.interest] = (interestCounts[row.interest] || 0)+1;
+    userTypeCounts[row.user_type] = (userTypeCounts[row.user_type] || 0)+1;
+    if(row.feasibility) feasibilityRatings.push(parseInt(row.feasibility));
+
+    // --- Security ---
+    const s = row.security_answers || {};
+    if(s.security_system) securitySystemCounts[s.security_system] = (securitySystemCounts[s.security_system]||0)+1;
+    if(s.security_importance) securityImportanceCounts[s.security_importance] = (securityImportanceCounts[s.security_importance]||0)+1;
+    if(s.payment_willingness) paymentCounts[s.payment_willingness] = (paymentCounts[s.payment_willingness]||0)+1;
+    
+    if(s.security_features && Array.isArray(s.security_features)){
+      s.security_features.forEach(f=>{
+        securityFeaturesCounts[f] = (securityFeaturesCounts[f]||0)+1;
+      });
+    }
+  });
+
+  // --- General Product Charts ---
+  new Chart(document.getElementById("interestChart"), {
+    type: 'pie',
+    data: {
+      labels: Object.keys(interestCounts),
+      datasets: [{
+        data: Object.values(interestCounts),
+        backgroundColor: ['#0ff','#f0f','#ff0']
+      }]
+    }
+  });
+
+  new Chart(document.getElementById("userTypeChart"), {
+    type: 'bar',
+    data: {
+      labels: Object.keys(userTypeCounts),
+      datasets: [{
+        label: 'Users',
+        data: Object.values(userTypeCounts),
+        backgroundColor: '#0ff'
+      }]
+    }
+  });
+
+  new Chart(document.getElementById("feasibilityRadar"), {
+    type: 'radar',
+    data: {
+      labels: ["Feasibility Ratings"],
+      datasets: [{
+        label: 'Average',
+        data: [feasibilityRatings.reduce((a,b)=>a+b,0)/feasibilityRatings.length || 0],
+        backgroundColor: 'rgba(0,255,255,0.2)',
+        borderColor: '#0ff',
+        pointBackgroundColor: '#0ff'
+      }]
+    }
+  });
+
+  // --- Security Charts ---
+  new Chart(document.getElementById("securitySystemChart"), {
+    type: 'pie',
+    data: {
+      labels: Object.keys(securitySystemCounts),
+      datasets: [{
+        data: Object.values(securitySystemCounts),
+        backgroundColor: ['#0ff','#f0f','#ff0','#f00','#0f0','#f80']
+      }]
+    }
+  });
+
+  new Chart(document.getElementById("securityFeaturesChart"), {
+    type: 'bar',
+    data: {
+      labels: Object.keys(securityFeaturesCounts),
+      datasets: [{
+        label: 'Feature Count',
+        data: Object.values(securityFeaturesCounts),
+        backgroundColor: '#0ff'
+      }]
+    }
+  });
+
+  new Chart(document.getElementById("paymentWillingnessChart"), {
+    type: 'pie',
+    data: {
+      labels: Object.keys(paymentCounts),
+      datasets: [{
+        data: Object.values(paymentCounts),
+        backgroundColor: ['#0ff','#f0f','#ff0','#f80']
+      }]
+    }
+  });
+
+  new Chart(document.getElementById("securityImportanceChart"), {
+    type: 'pie',
+    data: {
+      labels: Object.keys(securityImportanceCounts),
+      datasets: [{
+        data: Object.values(securityImportanceCounts),
+        backgroundColor: ['#0ff','#0f0','#f0f','#ff0']
+      }]
+    }
+  });
+
+  // --- Feasibility Index ---
+  const totalFeasibility = feasibilityRatings.reduce((a,b)=>a+b,0);
+  const avgFeasibility = feasibilityRatings.length ? totalFeasibility/feasibilityRatings.length : 0;
+  document.getElementById("feasibilityScore").innerText = `Average Feasibility: ${avgFeasibility.toFixed(2)} / 5`;
+}
+
+loadData();
+
+</script>
+</body>
+</html>

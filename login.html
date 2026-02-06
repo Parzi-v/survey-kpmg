@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login | KPMG-YEEP Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <form id="loginForm" class="card">
+    <h2>Dashboard Login</h2>
+    
+    <label>Email</label>
+    <input type="email" name="email" placeholder="Enter your email" required>
+    
+    <label>Password</label>
+    <input type="password" name="password" placeholder="Enter your password" required>
+    
+    <button type="submit">Login</button>
+    
+    <p id="errorMsg" style="color:red;"></p>
+  </form>
+
+  <!-- Supabase JS -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+  <script>
+    // ------------------------------
+    // Supabase Setup
+    // ------------------------------
+    const supabaseUrl = "https://pkclowakefishvamohbb.supabase.co";
+    const supabaseKey = "sb_publishable_id-DyNSvOzMDw7duhLrD1g_gtaEk89Q";
+    const supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
+    // ------------------------------
+    // Login Form Submission
+    // ------------------------------
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = e.target;
+
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: f.email.value,
+        password: f.password.value
+      });
+
+      if (error) {
+        document.getElementById("errorMsg").innerText = error.message;
+      } else {
+        // Successful login → redirect to dashboard
+        location.href = "dashboard.html";
+      }
+    });
+  </script>
+</body>
+</html>
